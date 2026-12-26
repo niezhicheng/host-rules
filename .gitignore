@@ -1,0 +1,13 @@
+/data/
+/bin/
+/dist/
+*.exe
+.DS_Store
+.idea/
+web/node_modules/
+web/dist/
+web/.auto-import.json
+server/data/
+*.db
+*.db-shm
+*.db-wal

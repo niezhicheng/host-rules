@@ -1,0 +1,51 @@
+# 任意配置项都可以用环境变量覆盖：前缀 HOSTRULE_，层级和连字符换成下划线。
+# 例如 admin.password 对应 HOSTRULE_ADMIN_PASSWORD，system.db-type 对应 HOSTRULE_SYSTEM_DB_TYPE。
+
+system:
+  addr: 127.0.0.1:8080
+  db-type: sqlite # sqlite、mysql 或 pgsql
+  web-dir: "" # 前端构建目录，例如 web/dist；留空则只提供 API
+  tls-cert: ""
+  tls-key: ""
+
+admin:
+  username: admin
+  password: "" # 24 到 512 字节，建议用 HOSTRULE_ADMIN_PASSWORD 设置
+
+agent:
+  bin-dir: bin # host-agent-linux-amd64、host-agent-linux-arm64、host-agent-windows-amd64.exe 所在目录
+  ca: "" # Agent 用来验证控制面证书的 CA，留空则使用系统信任库
+  identity-ca: "" # 签发 Agent 客户端证书的 CA。启用 HTTPS 时必填
+  identity-key: "" # Agent 身份 CA 私钥。启用 HTTPS 时必填
+
+zap:
+  level: info
+  format: console # console 或 json
+
+sqlite:
+  path: data # 数据库文件目录
+  db-name: hostrules
+  config: _pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(FULL)
+  log-mode: warn
+
+mysql:
+  path: 127.0.0.1
+  port: "3306"
+  config: charset=utf8mb4&parseTime=True&loc=Local
+  db-name: hostrules
+  username: root
+  password: ""
+  max-idle-conns: 10
+  max-open-conns: 50
+  log-mode: warn
+
+pgsql:
+  path: 127.0.0.1
+  port: "5432"
+  config: sslmode=disable
+  db-name: hostrules
+  username: postgres
+  password: ""
+  max-idle-conns: 10
+  max-open-conns: 50
+  log-mode: warn

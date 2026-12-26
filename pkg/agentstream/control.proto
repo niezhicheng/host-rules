@@ -1,0 +1,148 @@
+syntax = "proto3";
+
+package hostrules.control.v1;
+option go_package = "hostrules/pkg/agentstream";
+
+service Control {
+  rpc Connect(stream AgentMessage) returns (stream PolicySnapshot);
+}
+
+message AgentMessage {
+  oneof payload {
+    Heartbeat heartbeat = 1;
+    FlowBatch flows = 2;
+    AuditBatch audits = 3;
+  }
+}
+
+message Heartbeat {
+  string hostname = 1;
+  string platform = 2;
+  string mode = 3;
+  optional uint64 observed_revision = 4;
+  optional uint64 applied_revision = 5;
+  string error = 6;
+  string telemetry_status = 7;
+  uint64 telemetry_dropped = 8;
+  ProtectionStatus ingress = 9;
+  string audit_status = 10;
+  AuditPolicy audit = 11;
+}
+
+message AuditPolicy {
+  string enabled = 1;
+  string failure = 2;
+  string backlog_limit = 3;
+  string lost = 4;
+  repeated string rules = 5;
+  bool truncated = 6;
+}
+
+message PolicySnapshot {
+  uint64 revision = 1;
+  reserved 2;
+  reserved "rules";
+  IngressProtection ingress = 3;
+  // filtering is false when the host belongs to no security group; the agent then filters nothing.
+  bool filtering = 4;
+  repeated SecurityRule security_rules = 5;
+}
+
+enum RuleDirection {
+  RULE_DIRECTION_UNSPECIFIED = 0;
+  INGRESS = 1;
+  EGRESS = 2;
+}
+
+enum RuleAction {
+  RULE_ACTION_UNSPECIFIED = 0;
+  ALLOW = 1;
+  DENY = 2;
+}
+
+enum RuleProtocol {
+  RULE_PROTOCOL_UNSPECIFIED = 0;
+  ALL = 1;
+  TCP = 2;
+  UDP = 3;
+  ICMP = 4;
+}
+
+message SecurityRule {
+  uint64 id = 1;
+  uint64 security_group_id = 2;
+  RuleDirection direction = 3;
+  RuleAction action = 4;
+  uint32 priority = 5;
+  RuleProtocol protocol = 6;
+  uint32 port_from = 7;
+  uint32 port_to = 8;
+  string cidr = 9;
+}
+
+enum Direction {
+  DIRECTION_UNSPECIFIED = 0;
+  INBOUND = 1;
+  OUTBOUND = 2;
+}
+
+enum Outcome {
+  OUTCOME_UNSPECIFIED = 0;
+  ESTABLISHED = 1;
+  ALLOWED = 2;
+  BLOCKED = 3;
+}
+
+message Flow {
+  int64 timestamp_unix_nano = 1;
+  Direction direction = 2;
+  Outcome outcome = 3;
+  uint32 protocol = 4;
+  string local_address = 5;
+  uint32 local_port = 6;
+  string remote_address = 7;
+  uint32 remote_port = 8;
+  string application = 9;
+}
+
+message FlowBatch {
+  repeated Flow records = 1;
+}
+
+message AuditEvent {
+  int64 timestamp_unix_nano = 1;
+  uint64 serial = 2;
+  string type = 3;
+  string result = 4;
+  string account = 5;
+  string address = 6;
+  string executable = 7;
+  string summary = 8;
+}
+
+message AuditBatch {
+  repeated AuditEvent records = 1;
+}
+
+message IngressProtection {
+  bool enabled = 1;
+  reserved 2;
+  reserved "group_id";
+  uint32 syn_source = 3;
+  uint32 syn_total = 4;
+  uint32 udp_source = 5;
+  uint32 udp_total = 6;
+  uint32 icmp_source = 7;
+  uint32 icmp_total = 8;
+  uint32 scan_targets = 9;
+}
+
+message ProtectionStatus {
+  string status = 1;
+  string interface = 2;
+  uint64 syn = 3;
+  uint64 udp = 4;
+  uint64 icmp = 5;
+  uint64 scan = 6;
+  uint64 connection = 7;
+}
