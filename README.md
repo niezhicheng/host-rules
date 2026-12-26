@@ -52,6 +52,16 @@ sudo HOSTRULE_PURGE=1 bash scripts/install.sh uninstall
 | `HOSTRULE_DOWNLOAD_URL` | 直接指定发布包地址 |
 | `HOSTRULE_PACKAGE` | 使用本地的发布包文件 |
 
+## 手机控制端
+
+`mobile/` 是 Flutter 手机端，用来连接已经安装好的控制面。登录页填写控制面地址、账号和密码。一键安装生成的是内部证书，登录时保持「信任该控制面的证书」。登录后可以查看主机、安全组、连接记录、网络拓扑和安全审计，并添加或修改规则。规则保存后立即生效。
+
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
+
 ## 界面
 
 下面截图来自测试环境中的控制台。
